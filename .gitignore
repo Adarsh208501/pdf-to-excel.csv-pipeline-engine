@@ -1,0 +1,213 @@
+# =============================================================================
+# TABLIX - .gitignore
+# =============================================================================
+# Comprehensive gitignore for Python PDF-to-Excel conversion project
+# =============================================================================
+
+# =============================================================================
+# PYTHON
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# =============================================================================
+# VIRTUAL ENVIRONMENTS
+# =============================================================================
+.venv/
+venv/
+ENV/
+env/
+.env/
+env.bak/
+venv.bak/
+
+# =============================================================================
+# IDE & EDITORS
+# =============================================================================
+# VSCode
+.vscode/
+*.code-workspace
+.claude/
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Vim
+*.swp
+*.swo
+*~
+*.vim
+Session.vim
+.netrwhist
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# =============================================================================
+# OPERATING SYSTEMS
+# =============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.Trash-*
+.nfs*
+
+# =============================================================================
+# TESTING & COVERAGE
+# =============================================================================
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+pytestdebug.log
+nosetests.xml
+
+# Benchmarks
+.benchmarks/
+
+# =============================================================================
+# DOCUMENTATION
+# =============================================================================
+docs/_build/
+site/
+*.rst.txt
+
+# =============================================================================
+# PROJECT SPECIFIC
+# =============================================================================
+# Output Excel files (generated)
+output/*.xlsx
+output/*.txt
+output/*.json
+
+# Input data (user-provided, not tracked)
+data/*.pdf
+data/*.png
+data/*.jpg
+data/*.jpeg
+
+# Logs
+*.log
+logs/
+
+# Temporary Excel files (Microsoft Office lock files)
+~$*.xlsx
+~$*.xls
+
+# Validation output files
+validation_*.txt
+mismatches_*.txt
+
+# =============================================================================
+# KEEP DIRECTORY STRUCTURE
+# =============================================================================
+# These .gitkeep files preserve empty directories in Git
+!output/.gitkeep
+!output/sample_output.xlsx
+!data/.gitkeep
+
+# =============================================================================
+# SECRETS & ENVIRONMENT
+# =============================================================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets.yaml
+secrets.json
+
+# =============================================================================
+# MISC
+# =============================================================================
+# Cython debug symbols
+cython_debug/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# profiling data
+*.prof
+*.lprof
+
+# Local presentation (large, non-essential)
+presentation.html

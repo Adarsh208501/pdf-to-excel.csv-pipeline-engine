@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIL PDF to Excel Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg: #F3F4F6;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #E0E7FF 0%, #F3F4F6 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-container {
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+            color: white;
+        }
+
+        .icon-container svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            letter-spacing: -0.025em;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .file-input-wrapper {
+            margin: 1.5rem 0;
+            padding: 2.5rem 1.5rem;
+            border: 2px dashed #CBD5E1;
+            border-radius: 16px;
+            background-color: #F8FAFC;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .file-input-wrapper:hover,
+        .file-input-wrapper.dragover {
+            border-color: var(--primary);
+            background-color: #EEF2FF;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .upload-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-text svg {
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .file-input-wrapper:hover .upload-text svg,
+        .file-input-wrapper.dragover .upload-text svg {
+            color: var(--primary);
+        }
+
+        .upload-text span {
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .upload-text small {
+            color: #94A3B8;
+        }
+
+        #selected-filename {
+            display: none;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+            word-wrap: break-word;
+            position: relative;
+            z-index: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), #6366F1);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3), 0 4px 6px -2px rgba(79, 70, 229, 0.1);
+        }
+
+        button:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin-top: 2rem;
+            text-align: left;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            background-color: #E2E8F0;
+            border-radius: 9999px;
+            height: 8px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4F46E5, #818CF8, #38bdf8, #4F46E5);
+            background-size: 300% 100%;
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+            animation: gradient-shift 2s linear infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% {
+                background-position: 100% 0;
+            }
+
+            100% {
+                background-position: -100% 0;
+            }
+        }
+
+        .status-message {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(79, 70, 229, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="icon-container">
+            <!-- Excel/Document style icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+        </div>
+
+        <h2>JIL Document to Excel Demo</h2>
+        <p>Upload a PDF or Image to intelligently extract tables via our advanced service.</p>
+
+        <form id="upload-form">
+            <div class="file-input-wrapper" id="drop-zone">
+                <input type="file" id="file-input" name="file" accept=".pdf,image/png,image/jpeg" required>
+                <div class="upload-text" id="upload-instruction">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Click or drag PDF or Image to upload</span>
+                    <small>Supports high fidelity table extraction</small>
+                </div>
+                <div id="selected-filename"></div>
+            </div>
+            <button type="submit" id="submit-btn">Convert to Excel</button>
+        </form>
+
+        <div class="progress-container" id="progress-container">
+            <div class="progress-title">
+                <span>Processing Document</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="status-message">
+                <span class="spinner" id="status-spinner"></span>
+                <span id="status-text">Uploading file...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('upload-form');
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const filenameDisplay = document.getElementById('selected-filename');
+        const uploadInstruction = document.getElementById('upload-instruction');
+        const submitBtn = document.getElementById('submit-btn');
+
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const statusText = document.getElementById('status-text');
+        const statusSpinner = document.getElementById('status-spinner');
+
+        // Handle drag and drop styling
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            if (files && files.length > 0) {
+                const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png'];
+                const filename = files[0].name.toLowerCase();
+                const isValid = allowedExtensions.some(ext => filename.endsWith(ext));
+                if (!isValid) {
+                    alert('Please upload a valid PDF or Image file (.pdf, .jpg, .jpeg, .png).');
+                    return;
+                }
+                fileInput.files = files;
+                // Manually trigger the change event
+                const event = new Event('change');
+                fileInput.dispatchEvent(event);
+            }
+        }
+
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                uploadInstruction.style.display = 'none';
+                filenameDisplay.style.display = 'block';
+                filenameDisplay.textContent = '📄 ' + this.files[0].name;
+                // Reset state if selecting a new file after an error
+                progressContainer.style.display = 'none';
+                submitBtn.textContent = 'Convert to Excel';
+                submitBtn.disabled = false;
+            } else {
+                uploadInstruction.style.display = 'flex';
+                filenameDisplay.style.display = 'none';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!fileInput.files[0]) return;
+
+            // UI Reset and Setup
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            progressContainer.style.display = 'block';
+
+            let progress = 0;
+            progressBar.style.width = '0%';
+            progressBar.style.background = 'linear-gradient(90deg, #4F46E5, #818CF8, #38bdf8, #4F46E5)';
+            progressPercent.textContent = '0%';
+            statusText.textContent = 'Uploading file...';
+            statusText.style.color = 'var(--text-muted)';
+            statusSpinner.style.display = 'inline-block';
+
+            // Fake progress animation
+            const simulateProgress = setInterval(() => {
+                if (progress < 30) {
+                    progress += Math.random() * 5;
+                    statusText.textContent = 'Extracting tables...';
+                } else if (progress < 60) {
+                    progress += Math.random() * 3;
+                    statusText.textContent = 'Analyzing layout...';
+                } else if (progress < 85) {
+                    progress += Math.random() * 2;
+                    statusText.textContent = 'Generating Excel file...';
+                }
+
+                if (progress > 95) progress = 95;
+
+                progressBar.style.width = `${progress}%`;
+                progressPercent.textContent = `${Math.round(progress)}%`;
+            }, 800);
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/pdf-to-exl', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(simulateProgress);
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || 'Conversion failed. Please try again.');
+                }
+
+                // Finish progress
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+                statusText.textContent = 'Success! Downloading your file...';
+                statusSpinner.style.display = 'none';
+
+                // Trigger download
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+
+                // Get original filename or construct sensible default
+                let outName = fileInput.files[0].name.replace(/\.[^/.]+$/, "") + ".xlsx";
+                const contentDisposition = response.headers.get('Content-Disposition');
+                if (contentDisposition && contentDisposition.indexOf('filename=') !== -1) {
+                    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                    const matches = filenameRegex.exec(contentDisposition);
+                    if (matches != null && matches[1]) {
+                        outName = matches[1].replace(/['"]/g, '');
+                    }
+                }
+
+                a.download = outName;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                a.remove();
+
+                setTimeout(() => {
+                    resetUI();
+                }, 3000);
+
+            } catch (error) {
+                clearInterval(simulateProgress);
+                statusText.textContent = `Error: ${error.message}`;
+                statusText.style.color = '#EF4444';
+                statusSpinner.style.display = 'none';
+                progressBar.style.background = '#EF4444';
+            }
+        });
+
+        function resetUI() {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Convert to Excel';
+            progressContainer.style.display = 'none';
+
+            fileInput.value = '';
+            uploadInstruction.style.display = 'flex';
+            filenameDisplay.style.display = 'none';
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            statusText.style.color = 'var(--text-muted)';
+            statusSpinner.style.display = 'inline-block';
+        }
+    </script>
+
+</body>
+
+</html>

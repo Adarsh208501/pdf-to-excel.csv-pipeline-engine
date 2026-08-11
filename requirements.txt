@@ -1,0 +1,21 @@
+# Tablix - Dependencies
+# Precision PDF table extraction
+
+# Core PDF Processing
+PyMuPDF>=1.23.0          # PDF text and shape extraction (fitz)
+
+# Excel Generation
+openpyxl>=3.1.2          # Excel file creation with formatting
+
+# Web API
+Flask>=2.3.0             # Web framework for API endpoints
+
+# Development & Testing (optional)
+pytest>=7.4.0            # Testing framework
+gunicorn==23.0.0
+
+opencv-python>=4.8.0
+numpy>=1.24.0
+Pillow>=10.0.0
+pytesseract>=0.3.10
+
